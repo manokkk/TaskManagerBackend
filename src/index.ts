@@ -97,7 +97,7 @@ app.listen(PORT, HOST, () => {
   );
   if (!isProduction) {
     console.log(`📡 Local: http://localhost:${PORT}/api/health`);
-    console.log(`📡 Network: http://192.168.100.51:${PORT}/api/health`);
+    console.log(`📡 Network: http://${HOST}:${PORT}/api/health`);
     console.log(`🔐 Supabase Auth API: http://localhost:${PORT}/api/auth`);
     console.log(`📋 Authoritative Tasks & EXP API: http://localhost:${PORT}/api/tasks`);
   }
