@@ -161,5 +161,71 @@ router.get(
   }
 );
 
+// PUT /api/auth/password — Update authenticated Commander's password
+router.put(
+  "/password",
+  requireAuth,
+  async (req: AuthenticatedRequest, res: Response): Promise<void> => {
+    try {
+      const { currentPassword, newPassword } = req.body;
+
+      if (
+        !currentPassword ||
+        typeof currentPassword !== "string" ||
+        !newPassword ||
+        typeof newPassword !== "string"
+      ) {
+        res.status(400).json({
+          error: "Current password and new password are required.",
+        });
+        return;
+      }
+
+      if (newPassword.length < 6) {
+        res.status(400).json({
+          error: "New password must be at least 6 characters.",
+        });
+        return;
+      }
+
+      if (newPassword === currentPassword) {
+        res.status(400).json({
+          error: "New password must be different from your current password.",
+        });
+        return;
+      }
+
+      const user = await prisma.user.findUnique({
+        where: { id: req.userId! },
+      });
+
+      if (!user) {
+        res.status(404).json({ error: "Account not found." });
+        return;
+      }
+
+      const valid = await bcrypt.compare(currentPassword, user.password);
+      if (!valid) {
+        res.status(401).json({ error: "Current password is incorrect." });
+        return;
+      }
+
+      const hashedPassword = await bcrypt.hash(newPassword, 10);
+
+      await prisma.user.update({
+        where: { id: user.id },
+        data: { password: hashedPassword },
+      });
+
+      res.json({ message: "Password updated successfully." });
+    } catch (error) {
+      console.error("Error updating password:", error);
+      res.status(500).json({
+        error: "Failed to update password. Please try again.",
+      });
+    }
+  }
+);
+
 export default router;
 

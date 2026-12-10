@@ -85,6 +85,7 @@ app.get("/api/health", async (_req: Request, res: Response) => {
 // Auth Routes (Sign Up & Log In with Supabase)
 app.use("/api/auth/login", authRateLimit);
 app.use("/api/auth/register", authRateLimit);
+app.use("/api/auth/password", authRateLimit);
 app.use("/api/auth/me", apiRateLimit);
 app.use("/api/auth", authRouter);
 
